@@ -2,26 +2,24 @@
 
 from __future__ import annotations
 
-import numbers
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 from warnings import warn
 
-import mammos_entity
 import mammos_entity as me
-import mammos_units
 import mammos_units as u
 import matplotlib.pyplot as plt
-import numpy
 import numpy as np
 from matplotlib.figure import figaspect
 from scipy.optimize import curve_fit
 
 if TYPE_CHECKING:
+    import collections.abc
+    import numbers
+
     import mammos_entity
     import mammos_units
     import matplotlib
-    import numpy
+    import numpy.typing
 
 
 class KuzminResult:
@@ -29,19 +27,19 @@ class KuzminResult:
 
     def __init__(
         self,
-        Ms: Callable[
+        Ms: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ],
-        A: Callable[
+        A: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ],
-        Tc: me.Entity,
-        s: u.Quantity,
-        K1: Callable[
+        Tc: mammos_entity.Entity,
+        s: mammos_units.Quantity,
+        K1: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ]
         | None = None,
     ):
@@ -469,7 +467,10 @@ class _A_function_of_temperature:
 
     def plot(
         self,
-        T: mammos_entity.Entity | mammos_units.Quantity | numpy.ndarray | None = None,
+        T: mammos_entity.Entity
+        | mammos_units.Quantity
+        | numpy.typing.ArrayLike
+        | None = None,
         ax: matplotlib.axes.Axes | None = None,
         celsius: bool = False,
         **kwargs,
