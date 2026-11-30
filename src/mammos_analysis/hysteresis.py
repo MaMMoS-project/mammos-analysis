@@ -92,10 +92,7 @@ class LinearSegmentProperties(me.EntityCollection):
         me._entity.ensure_entity("Remanence", Mr=Mr)
         me._entity.ensure_entity("ExternalMagneticField", Hmax=Hmax)
         if not isinstance(gradient, u.Quantity):
-            raise TypeError(
-                f"Argument gradient: expected astropy.units.Quantity, "
-                f"got {type(gradient).__name__}."
-            )
+            raise TypeError(f"Argument gradient: expected astropy.units.Quantity, got {type(gradient).__name__}.")
         super().__init__(description=description, Mr=Mr, Hmax=Hmax, gradient=gradient)
 
         if _H is not None:
@@ -173,9 +170,7 @@ def extract_coercive_field(
         ValueError: If the coercive field cannot be calculated.
     """
     # Extract values for computation
-    H = me._entity.from_compatible(
-        "ExternalMagneticField", "A / m", H=H, enforce_unit=True
-    )
+    H = me._entity.from_compatible("ExternalMagneticField", "A / m", H=H, enforce_unit=True)
     M = me._entity.from_compatible(
         "Magnetization",
         "A / m",
@@ -231,9 +226,7 @@ def extract_remanent_magnetization(
         ValueError: If the field does not cross zero or calculation fails.
     """
     # Determine input types
-    H = me._entity.from_compatible(
-        "ExternalMagneticField", "A / m", H=H, enforce_unit=True
-    )
+    H = me._entity.from_compatible("ExternalMagneticField", "A / m", H=H, enforce_unit=True)
     M = me._entity.from_compatible(
         "Magnetization",
         "A / m",
@@ -250,9 +243,7 @@ def extract_remanent_magnetization(
 
     # Check if field crosses zero axis
     if not ((H.q.min() <= 0) and (H.q.max() >= 0)):
-        raise ValueError(
-            "Field does not cross zero axis. Cannot calculate remanent magnetization."
-        )
+        raise ValueError("Field does not cross zero axis. Cannot calculate remanent magnetization.")
 
     # Interpolation only works on increasing data
     idx = np.argsort(H.q)
@@ -320,9 +311,7 @@ def extract_B_curve(
     else:
         raise ValueError("Demagnetizing factor must be a float or int.")
 
-    H = me._entity.from_compatible(
-        "ExternalMagneticField", "A / m", H=H, enforce_unit=True
-    )
+    H = me._entity.from_compatible("ExternalMagneticField", "A / m", H=H, enforce_unit=True)
     M = me._entity.from_compatible(
         "Magnetization",
         "A / m",
@@ -378,9 +367,7 @@ def extract_BHmax(
             (User feedback on this is welcome - is 3 a good number?)
 
     """
-    H = me._entity.from_compatible(
-        "ExternalMagneticField", "A / m", H=H, enforce_unit=True
-    ).q
+    H = me._entity.from_compatible("ExternalMagneticField", "A / m", H=H, enforce_unit=True).q
     M = me._entity.from_compatible(
         "Magnetization",
         "A / m",
@@ -396,9 +383,7 @@ def extract_BHmax(
     _check_monotonicity(H.value)
 
     if len(H) != len(M):
-        raise ValueError(
-            f"H and M have different lengths {len(H)} and {len(M)} respectively."
-        )
+        raise ValueError(f"H and M have different lengths {len(H)} and {len(M)} respectively.")
 
     # check if H is increasing or decreasing
     if np.all((np.diff(H) >= 0) & (np.diff(M) >= 0)):
@@ -433,8 +418,7 @@ def extract_BHmax(
         )
     if n_values <= 3:
         warnings.warn(
-            f"Only {n_values} (H_internal, B_internal) values to "
-            "estimate BHmax. It may be inaccurate.",
+            f"Only {n_values} (H_internal, B_internal) values to estimate BHmax. It may be inaccurate.",
             stacklevel=1,
         )
 
@@ -571,9 +555,7 @@ def find_linear_segment(
 
     """
     # 1) Normalize inputs to unitless numpy arrays in A/m
-    H = me._entity.from_compatible(
-        "ExternalMagneticField", "A / m", H=H, enforce_unit=True
-    )
+    H = me._entity.from_compatible("ExternalMagneticField", "A / m", H=H, enforce_unit=True)
     M = me._entity.from_compatible(
         "Magnetization",
         "A / m",
@@ -581,9 +563,7 @@ def find_linear_segment(
         M=M,
         enforce_unit=True,
     )
-    margin = me._entity.from_compatible(
-        "Magnetization", "A / m", margin=margin, enforce_unit=True
-    )
+    margin = me._entity.from_compatible("Magnetization", "A / m", margin=margin, enforce_unit=True)
 
     H_arr = H.value
     M_arr = M.value
