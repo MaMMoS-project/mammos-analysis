@@ -23,9 +23,7 @@ def test_kuzmin_formula_below_Tc():
     Tc = 300.0
     s = 0.5
     T = np.array([0.0, 100.0, 200.0])
-    expected = Ms0 * (
-        (1 - s * (T / Tc) ** 1.5 - (1 - s) * (T / Tc) ** 2.5) ** (1.0 / 3)
-    )
+    expected = Ms0 * ((1 - s * (T / Tc) ** 1.5 - (1 - s) * (T / Tc) ** 2.5) ** (1.0 / 3))
     result = kuzmin_formula(Ms0, Tc, s, T)
     assert result == me.Entity("SpontaneousMagnetization", expected)
 
@@ -47,9 +45,7 @@ def test_kuzmin_formula_full_range():
     s = 0.5
     T = np.array([0.0, 150.0, 300.0, 450.0])
     result = kuzmin_formula(Ms0, Tc, s, T)
-    assert result == me.Entity(
-        "SpontaneousMagnetization", [100.0, 90.23948387, 0.0, 0.0]
-    )
+    assert result == me.Entity("SpontaneousMagnetization", [100.0, 90.23948387, 0.0, 0.0])
 
 
 def test_kuzmin_formula_ints():
@@ -59,9 +55,7 @@ def test_kuzmin_formula_ints():
     s = 0.5
     T = np.array([0, 150, 300, 450])
     result = kuzmin_formula(Ms0, Tc, s, T)
-    assert result == me.Entity(
-        "SpontaneousMagnetization", [100.0, 90.23948387, 0.0, 0.0]
-    )
+    assert result == me.Entity("SpontaneousMagnetization", [100.0, 90.23948387, 0.0, 0.0])
 
 
 def test_kuzmin_formula_preserves_Ms_0_unit():
@@ -88,9 +82,7 @@ def test_kuzmin_formula_preserves_T_shape():
 def test_kuzmin_formula_argument_Ms_0():
     """Test Kuzmin formula validates the Ms_0 argument."""
     with pytest.raises(ValueError, match="Ms_0 must be a scalar"):
-        kuzmin_formula(
-            Ms_0=me.Entity("SpontaneousMagnetization", [100]), T_c=300, s=0.75, T=100
-        )
+        kuzmin_formula(Ms_0=me.Entity("SpontaneousMagnetization", [100]), T_c=300, s=0.75, T=100)
 
     with pytest.raises(ValueError, match="Ms_0 must be non-negative"):
         kuzmin_formula(Ms_0=-100, T_c=300, s=0.75, T=100)
@@ -99,9 +91,7 @@ def test_kuzmin_formula_argument_Ms_0():
 def test_kuzmin_formula_argument_T_c():
     """Test Kuzmin formula validates the T_c argument."""
     with pytest.raises(ValueError, match="T_c must be a scalar"):
-        kuzmin_formula(
-            Ms_0=100, T_c=me.Entity("CurieTemperature", [500]), s=0.75, T=100
-        )
+        kuzmin_formula(Ms_0=100, T_c=me.Entity("CurieTemperature", [500]), s=0.75, T=100)
 
     with pytest.raises(ValueError, match="T_c must be positive"):
         kuzmin_formula(Ms_0=100, T_c=0, s=0.75, T=100)
@@ -259,67 +249,47 @@ def test_kuzmin_result_inputs():
     random_callable = lambda _: 1  # noqa: E731
 
     # Test Ms to be a callable that gives SpontaneousMagnetization
-    with pytest.raises(
-        ValueError, match="`Ms` input of a `KuzminResult` object must be a callable"
-    ):
+    with pytest.raises(ValueError, match="`Ms` input of a `KuzminResult` object must be a callable"):
         KuzminResult(Ms=me.Ms(), A=good_A, K1=good_K1, Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
-        match=(
-            "Callable `Ms` should return a `mammos_entity.Entity` "
-            "with label 'SpontaneousMagnetization'"
-        ),
+        match=("Callable `Ms` should return a `mammos_entity.Entity` with label 'SpontaneousMagnetization'"),
     ):
         KuzminResult(Ms=random_callable, A=good_A, K1=good_K1, Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
-        match=(
-            "Callable `Ms` should return a `mammos_entity.Entity` "
-            "with label 'SpontaneousMagnetization'"
-        ),
+        match=("Callable `Ms` should return a `mammos_entity.Entity` with label 'SpontaneousMagnetization'"),
     ):
         KuzminResult(Ms=good_A, A=good_A, K1=good_K1, Tc=good_Tc, s=good_s)
 
     # Test A to be a callable that gives ExchangeStiffnessConstant
-    with pytest.raises(
-        ValueError, match="`A` input of a `KuzminResult` object must be a callable"
-    ):
+    with pytest.raises(ValueError, match="`A` input of a `KuzminResult` object must be a callable"):
         KuzminResult(Ms=good_Ms, A=me.A(), K1=good_K1, Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
-        match=(
-            "Callable `A` should return a `mammos_entity.Entity` "
-            "with label 'ExchangeStiffnessConstant'"
-        ),
+        match=("Callable `A` should return a `mammos_entity.Entity` with label 'ExchangeStiffnessConstant'"),
     ):
         KuzminResult(Ms=good_Ms, A=random_callable, K1=good_K1, Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
-        match=(
-            "Callable `A` should return a `mammos_entity.Entity` "
-            "with label 'ExchangeStiffnessConstant'"
-        ),
+        match=("Callable `A` should return a `mammos_entity.Entity` with label 'ExchangeStiffnessConstant'"),
     ):
         KuzminResult(Ms=good_Ms, A=good_K1, K1=good_K1, Tc=good_Tc, s=good_s)
 
     # Test K1 to be a callable that gives MagnetocrystallineAnisotropyConstantK1
-    with pytest.raises(
-        ValueError, match="`K1` input of a `KuzminResult` object must be a callable"
-    ):
+    with pytest.raises(ValueError, match="`K1` input of a `KuzminResult` object must be a callable"):
         KuzminResult(Ms=good_Ms, A=good_A, K1=me.K1(), Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
         match=(
-            "Callable `K1` should return a `mammos_entity.Entity` "
-            "with label 'MagnetocrystallineAnisotropyConstantK1'"
+            "Callable `K1` should return a `mammos_entity.Entity` with label 'MagnetocrystallineAnisotropyConstantK1'"
         ),
     ):
         KuzminResult(Ms=good_Ms, A=good_A, K1=random_callable, Tc=good_Tc, s=good_s)
     with pytest.raises(
         ValueError,
         match=(
-            "Callable `K1` should return a `mammos_entity.Entity` "
-            "with label 'MagnetocrystallineAnisotropyConstantK1'"
+            "Callable `K1` should return a `mammos_entity.Entity` with label 'MagnetocrystallineAnisotropyConstantK1'"
         ),
     ):
         KuzminResult(Ms=good_Ms, A=good_A, K1=good_Ms, Tc=good_Tc, s=good_s)
@@ -354,9 +324,7 @@ def test_kuzmin_properties_accepts_K1_and_Ku():
         T=T_data,
         Tc=Tc,
         Ms_0=Ms_0,
-        K1_0=me.Entity(
-            "MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3
-        ),
+        K1_0=me.Entity("MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3),
     )
     result_Ku = kuzmin_properties(
         Ms=Ms_data,
@@ -368,12 +336,8 @@ def test_kuzmin_properties_accepts_K1_and_Ku():
 
     assert isinstance(result_K1.K1, _K1_function_of_temperature)
     assert isinstance(result_Ku.K1, _K1_function_of_temperature)
-    assert result_K1.K1(0) == me.Entity(
-        "MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3
-    )
-    assert result_Ku.K1(0) == me.Entity(
-        "MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3
-    )
+    assert result_K1.K1(0) == me.Entity("MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3)
+    assert result_Ku.K1(0) == me.Entity("MagnetocrystallineAnisotropyConstantK1", 1e5, unit=u.J / u.m**3)
     assert result_K1.K1(T_data) == result_Ku.K1(T_data)
 
 
