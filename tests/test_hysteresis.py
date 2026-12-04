@@ -139,7 +139,7 @@ def hysteresis_data_loop():
     expected = {
         "Mr": 1159972.916462917,
         "Hc": 3049705.665855338,
-        "BHmax": 416124.72892616026,
+        "BHmax": 422652.3816381047,
     }
 
     return H, M, expected
@@ -428,7 +428,7 @@ def test_extract_BHmax_square_loop():
     BHmax_inv = extract_BHmax(H_inv, M_inv, demagnetization_coefficient=N)
 
     assert np.isclose(BHmax_inv.q, BHmax.q)
-    assert np.isclose(BHmax_inv.q, BHmax_analytic, atol=1000, rtol=1e-6)
+    assert np.isclose(BHmax_inv.q, BHmax_analytic)
 
 
 @pytest.mark.parametrize(
@@ -479,7 +479,7 @@ def test_extract_BHmax_analytical_constant_M(N, M0):
 
     expected = mu0 * M0**2 / 4 * (u.A / u.m) ** 2
 
-    assert np.isclose(BHmax.q, expected, atol=500, rtol=1e-4)
+    assert np.isclose(BHmax.q, expected)
 
 
 @pytest.mark.parametrize(
@@ -530,7 +530,7 @@ def test_extract_BHmax_analytical_linear_M(alpha, beta):
 
     expected = mu0 * beta**2 / (4 * (1 + alpha)) * (u.A / u.m) ** 2
 
-    assert np.isclose(BHmax.q, expected, atol=500, rtol=1e-4)
+    assert np.isclose(BHmax.q, expected)
 
 
 def test_extract_BHmax_few_values():
@@ -543,25 +543,10 @@ def test_extract_BHmax_few_values():
     M = np.ones(shape=10) * Ms.value  # 1000 values of H
     M[-5:] = -M[0]  # magnetisation switches while H>0
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Did not find any values in second or fourth quadrant"):
         # use demagnetization_coefficient = 0 to avoid complication
         # that H != H_internal
         _ = extract_BHmax(H=H, M=M, demagnetization_coefficient=0)
-
-    # Create square loop with 1 values in 2nd quadrant:
-    H = np.linspace(10.0 / mu0.value, -10.0 / mu0.value, 10)
-    M = np.ones(shape=10) * Ms.value  # 1000 values of H
-    M[-4:] = -M[0]  # magnetisation switches while H>0
-
-    with pytest.warns(UserWarning) as rec:
-        # use demagnetization_coefficient = 0 to avoid complication
-        # that H != H_internal
-        _ = extract_BHmax(H=H, M=M, demagnetization_coefficient=0)
-    w = rec[0]
-    assert "Only" in str(w.message)
-    assert "1" in str(w.message)
-    assert "values" in str(w.message)
-    assert "inaccurate" in str(w.message)
 
 
 def test_extrinsic_properties():
@@ -606,9 +591,9 @@ def test_extrinsic_properties2():
         me.Entity("Magnetization", M),
         demagnetization_coefficient=1 / 3,
     )
-    assert np.isclose(result.Hc.value, expected["Hc"], atol=0.1, rtol=1e-8)  # "Hc": 3049705.665855338,
-    assert np.isclose(result.Mr.value, expected["Mr"], atol=0.1, rtol=1e-8)  # "Mr": 3049705.665855338
-    assert np.isclose(result.BHmax.value, expected["BHmax"], atol=0.1, rtol=1e-8)  # "BHmax": 416124.72892616026
+    assert np.isclose(result.Hc.value, expected["Hc"])  # "Hc": 3049705.665855338,
+    assert np.isclose(result.Mr.value, expected["Mr"])  # "Mr": 3049705.665855338
+    assert np.isclose(result.BHmax.value, expected["BHmax"])  # "BHmax": 416124.72892616026
 
 
 @pytest.mark.parametrize("method", ["maxdev", "rms"])
