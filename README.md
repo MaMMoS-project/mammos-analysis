@@ -1,5 +1,5 @@
 # mammos-analysis
-Analysis functionality package
+Kuz'min model for temperature-dependent magnetic properties; analysis of hysteresis loops.
 
 | Description   | Badge |
 |---------------|-------|
