@@ -422,15 +422,15 @@ def extract_BHmax(
 def _evaluate_interpolated_BHmax(H_internal: np.ndarray, B_internal: np.ndarray) -> numbers.Real:
     """Estimate BHmax via linear interpolation.
 
-    This function estimates BHmax in the second quadrant. At least one data
-    point must be present in this quadrant.
+    This function estimates BHmax in the second quadrant. At least one data point must be present in this quadrant.
 
-    The second quadrant is split into piecewise linear segments and in each
-    segment the point maximizing the area under the plot
-    `H_internal`-`B_internal` is evaluated analytically.
+    The second quadrant is split into piecewise linear segments and in each segment the point maximizing the area under
+    the plot `H_internal`-`B_internal` is evaluated analytically. Given the slope and the y-intercept of any linear
+    segment, we have a formula defining the point on the x-axis maximizing the area in the second quadrant under the
+    slope (see :py:func:`_get_area_under_line`). If this maximizing x point is outside of the segment considered,
+    we take the maximum possible area inside the segment. Then, the maximum area across all segments is taken.
 
-    This function is not called by the user directly. It is called by
-    :py:func:`hysteresis.extract_BHmax`.
+    This function is not called by the user directly. It is called by :py:func:`hysteresis.extract_BHmax`.
 
     Args:
         H_internal: H array of the saturation B-H curve.
@@ -438,6 +438,7 @@ def _evaluate_interpolated_BHmax(H_internal: np.ndarray, B_internal: np.ndarray)
 
     Returns:
         Estimated Maximum energy product.
+
     """
     sorting_idx = np.argsort(H_internal)
     h_sorted = H_internal[sorting_idx]
