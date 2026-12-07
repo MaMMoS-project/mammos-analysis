@@ -448,7 +448,7 @@ def _evaluate_interpolated_BHmax(H_internal: np.ndarray, B_internal: np.ndarray)
     for idx in range(idx_left, idx_right):
         m = (b_sorted[idx + 1] - b_sorted[idx]) / (h_sorted[idx + 1] - h_sorted[idx])
         q = b_sorted[idx] - m * h_sorted[idx]
-        maximizer = -0.5 * q / m
+        maximizer = h_sorted[idx] if m == 0 else -0.5 * q / m
         if maximizer < h_sorted[idx]:
             max_list.append(_get_area_under_line(h_sorted[idx], m, q))
         elif maximizer > h_sorted[idx + 1]:
