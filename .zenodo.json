@@ -46,7 +46,7 @@
     }
   ],
   "title": "mammos-analysis",
-  "description": "Kuz'min model for temperature-dependent magnetic properties; analysis of hysteresis loops..",
+  "description": "Kuz'min model for temperature-dependent magnetic properties; analysis of hysteresis loops.",
   "upload_type": "software",
   "license": "mit",
   "language": "eng",
