@@ -5,14 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "mammos-analysis"
 version = "0.6.0"
-description = "Analysis functionality package."
+description = "Kuz'min model for temperature-dependent magnetic properties; analysis of hysteresis loops."
 readme = "README.md"
 authors = [
-  { name = "Michael Adams" },
+  { name = "Samuel Holt" },
   { name = "Andrea Petrocchi" },
   { name = "Swapneel Amit Pathak" },
+  { name = "Michael Adams" },
   { name = "Martin Lang" },
-  { name = "Samuel Holt" },
   { name = "Hans Fangohr" },
 ]
 license = "MIT"
