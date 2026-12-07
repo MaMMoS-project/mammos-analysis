@@ -2,26 +2,24 @@
 
 from __future__ import annotations
 
-import numbers
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 from warnings import warn
 
-import mammos_entity
 import mammos_entity as me
-import mammos_units
 import mammos_units as u
 import matplotlib.pyplot as plt
-import numpy
 import numpy as np
 from matplotlib.figure import figaspect
 from scipy.optimize import curve_fit
 
 if TYPE_CHECKING:
+    import collections.abc
+    import numbers
+
     import mammos_entity
     import mammos_units
     import matplotlib
-    import numpy
+    import numpy.typing
 
 
 class KuzminResult:
@@ -29,19 +27,19 @@ class KuzminResult:
 
     def __init__(
         self,
-        Ms: Callable[
+        Ms: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ],
-        A: Callable[
+        A: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ],
-        Tc: me.Entity,
-        s: u.Quantity,
-        K1: Callable[
+        Tc: mammos_entity.Entity,
+        s: mammos_units.Quantity,
+        K1: collections.abc.Callable[
             [mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike],
-            me.Entity,
+            mammos_entity.Entity,
         ]
         | None = None,
     ):
@@ -59,14 +57,10 @@ class KuzminResult:
         """
         if not callable(Ms):
             raise ValueError(
-                "`Ms` input of a `KuzminResult` object must be a callable "
-                f"function. Given object: {type(Ms)}"
+                f"`Ms` input of a `KuzminResult` object must be a callable function. Given object: {type(Ms)}"
             )
         Ms_0 = Ms(0)
-        if (
-            not isinstance(Ms_0, me.Entity)
-            or Ms_0.ontology_label != "SpontaneousMagnetization"
-        ):
+        if not isinstance(Ms_0, me.Entity) or Ms_0.ontology_label != "SpontaneousMagnetization":
             raise ValueError(
                 "Callable `Ms` should return a `mammos_entity.Entity` with "
                 f"label 'SpontaneousMagnetization'. It returns: {Ms_0} "
@@ -76,14 +70,10 @@ class KuzminResult:
 
         if not callable(A):
             raise ValueError(
-                "`A` input of a `KuzminResult` object must be a callable "
-                f"function. Given object: {type(A)}"
+                f"`A` input of a `KuzminResult` object must be a callable function. Given object: {type(A)}"
             )
         A_0 = A(0)
-        if (
-            not isinstance(A_0, me.Entity)
-            or A_0.ontology_label != "ExchangeStiffnessConstant"
-        ):
+        if not isinstance(A_0, me.Entity) or A_0.ontology_label != "ExchangeStiffnessConstant":
             raise ValueError(
                 "Callable `A` should return a `mammos_entity.Entity` with "
                 f"label 'ExchangeStiffnessConstant'. It returns: {A_0} "
@@ -94,14 +84,10 @@ class KuzminResult:
         if K1 is not None:
             if not callable(K1):
                 raise ValueError(
-                    "`K1` input of a `KuzminResult` object must be a callable "
-                    f"function. Given object: {type(K1)}"
+                    f"`K1` input of a `KuzminResult` object must be a callable function. Given object: {type(K1)}"
                 )
             K1_0 = K1(0)
-            if (
-                not isinstance(K1_0, me.Entity)
-                or K1_0.ontology_label != "MagnetocrystallineAnisotropyConstantK1"
-            ):
+            if not isinstance(K1_0, me.Entity) or K1_0.ontology_label != "MagnetocrystallineAnisotropyConstantK1":
                 raise ValueError(
                     "Callable `K1` should return a `mammos_entity.Entity` with "
                     "label 'MagnetocrystallineAnisotropyConstantK1'. It returns: "
@@ -117,18 +103,12 @@ class KuzminResult:
         self.Tc = Tc
 
         if not isinstance(s, u.Quantity):
-            raise ValueError(
-                "Input `s` should be a `mammos_units.Quantity`. "
-                f"Given input: {s} of type: {type(s)}."
-            )
+            raise ValueError(f"Input `s` should be a `mammos_units.Quantity`. Given input: {s} of type: {type(s)}.")
         self.s = s
 
     def plot(
         self,
-        T: mammos_entity.Entity
-        | mammos_units.Quantity
-        | numpy.typing.ArrayLike
-        | None = None,
+        T: mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike | None = None,
         celsius: bool = False,
     ) -> matplotlib.axes.Axes:
         """Create a plot for Ms, A, and K1 as a function of temperature.
@@ -156,14 +136,8 @@ def kuzmin_properties(
     Tc: mammos_entity.Entity | mammos_units.Quantity | numbers.Real | None = None,
     Ms_0: mammos_entity.Entity | mammos_units.Quantity | numbers.Real | None = None,
     K1_0: mammos_entity.Entity | mammos_units.Quantity | numbers.Real | None = None,
-    Tc_initial_guess: mammos_entity.Entity
-    | mammos_units.Quantity
-    | numbers.Real
-    | None = None,
-    Ms_0_initial_guess: mammos_entity.Entity
-    | mammos_units.Quantity
-    | numbers.Real
-    | None = None,
+    Tc_initial_guess: mammos_entity.Entity | mammos_units.Quantity | numbers.Real | None = None,
+    Ms_0_initial_guess: mammos_entity.Entity | mammos_units.Quantity | numbers.Real | None = None,
     s_initial_guess: mammos_units.Quantity | numbers.Real = 0.5,
 ) -> KuzminResult:
     """Evaluate intrinsic micromagnetic properties using Kuz’min model.
@@ -218,12 +192,8 @@ def kuzmin_properties(
         ValueError: Value of Ms at zero temperature is not given.
         ValueError: If K1_0 has incorrect unit.
     """
-    Ms = me._entity.from_compatible(
-        "SpontaneousMagnetization", "A / m", Ms=Ms, enforce_unit=True
-    )
-    T = me._entity.from_compatible(
-        "ThermodynamicTemperature", "K", T=T, enforce_unit=True
-    )
+    Ms = me._entity.from_compatible("SpontaneousMagnetization", "A / m", Ms=Ms, enforce_unit=True)
+    T = me._entity.from_compatible("ThermodynamicTemperature", "K", T=T, enforce_unit=True)
 
     if K1_0 is not None:
         K1_0 = me._entity.from_compatible(
@@ -234,9 +204,7 @@ def kuzmin_properties(
             enforce_unit=True,
         )
     if Tc is not None:
-        Tc = me._entity.from_compatible(
-            "CurieTemperature", "K", Tc=Tc, enforce_unit=True
-        )
+        Tc = me._entity.from_compatible("CurieTemperature", "K", Tc=Tc, enforce_unit=True)
     if Ms_0_initial_guess is not None:
         Ms_0_initial_guess = me._entity.from_compatible(
             "SpontaneousMagnetization",
@@ -252,9 +220,7 @@ def kuzmin_properties(
             enforce_unit=True,
         )
     if Ms_0 is not None:
-        Ms_0 = me._entity.from_compatible(
-            "SpontaneousMagnetization", "A / m", Ms_0=Ms_0, enforce_unit=True
-        )
+        Ms_0 = me._entity.from_compatible("SpontaneousMagnetization", "A / m", Ms_0=Ms_0, enforce_unit=True)
 
     # We initialize initial guess and bounds for s.
     # If Ms_0 and Tc needs to be optimized, too,
@@ -313,9 +279,7 @@ def kuzmin_properties(
         Tc_ = params[-1] if optimize_Tc else Tc.value
         return kuzmin_formula(Ms_0_, Tc_, s_, T_).value
 
-    results = curve_fit(
-        F, T.value, Ms.value, p0=initial_guess, bounds=bounds, jac="3-point"
-    )
+    results = curve_fit(F, T.value, Ms.value, p0=initial_guess, bounds=bounds, jac="3-point")
 
     p_opt = results[0]
     s = p_opt[0]
@@ -324,15 +288,8 @@ def kuzmin_properties(
     if optimize_Tc:
         Tc = me.Entity("CurieTemperature", p_opt[-1])
 
-    D = (
-        0.1509
-        * ((6 * u.constants.muB) / (s * Ms_0.q)) ** (2.0 / 3)
-        * u.constants.k_B
-        * Tc.q
-    ).si
-    A_0 = me.Entity(
-        "ExchangeStiffnessConstant", Ms_0 * D / (4 * u.constants.muB), unit=u.J / u.m
-    )
+    D = (0.1509 * ((6 * u.constants.muB) / (s * Ms_0.q)) ** (2.0 / 3) * u.constants.k_B * Tc.q).si
+    A_0 = me.Entity("ExchangeStiffnessConstant", Ms_0 * D / (4 * u.constants.muB), unit=u.J / u.m)
 
     K1 = _K1_function_of_temperature(K1_0, Ms_0, Tc, s, T) if K1_0 is not None else None
 
@@ -390,15 +347,9 @@ def kuzmin_formula(
         ValueError: If input argument s is not dimensionless.
         ValueError: If input argument s is not a scalar.
     """
-    Ms_0 = me._entity.from_compatible(
-        "SpontaneousMagnetization", "A / m", Ms_0=Ms_0, enforce_unit=False
-    )
-    T_c = me._entity.from_compatible(
-        "CurieTemperature", "K", T_c=T_c, enforce_unit=True
-    )
-    T = me._entity.from_compatible(
-        "ThermodynamicTemperature", "K", T=T, enforce_unit=True
-    )
+    Ms_0 = me._entity.from_compatible("SpontaneousMagnetization", "A / m", Ms_0=Ms_0, enforce_unit=False)
+    T_c = me._entity.from_compatible("CurieTemperature", "K", T_c=T_c, enforce_unit=True)
+    T = me._entity.from_compatible("ThermodynamicTemperature", "K", T=T, enforce_unit=True)
 
     if not np.isscalar(Ms_0.value):
         raise ValueError("Argument Ms_0 must be a scalar spontaneous magnetization.")
@@ -463,13 +414,12 @@ class _A_function_of_temperature:
     ) -> mammos_entity.Entity:
         return me.Entity(
             "ExchangeStiffnessConstant",
-            self.A_0.q
-            * (kuzmin_formula(self.Ms_0, self.T_c, self.s, T).q / self.Ms_0.q) ** 2,
+            self.A_0.q * (kuzmin_formula(self.Ms_0, self.T_c, self.s, T).q / self.Ms_0.q) ** 2,
         )
 
     def plot(
         self,
-        T: mammos_entity.Entity | mammos_units.Quantity | numpy.ndarray | None = None,
+        T: mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike | None = None,
         ax: matplotlib.axes.Axes | None = None,
         celsius: bool = False,
         **kwargs,
@@ -541,8 +491,7 @@ class _K1_function_of_temperature:
     ) -> mammos_entity.Entity:
         return me.Entity(
             "MagnetocrystallineAnisotropyConstantK1",
-            self.K1_0.q
-            * (kuzmin_formula(self.Ms_0, self.T_c, self.s, T).q / self.Ms_0.q) ** 3,
+            self.K1_0.q * (kuzmin_formula(self.Ms_0, self.T_c, self.s, T).q / self.Ms_0.q) ** 3,
         )
 
     def plot(
@@ -620,10 +569,7 @@ class _Ms_function_of_temperature:
 
     def plot(
         self,
-        T: mammos_entity.Entity
-        | mammos_units.Quantity
-        | numpy.typing.ArrayLike
-        | None = None,
+        T: mammos_entity.Entity | mammos_units.Quantity | numpy.typing.ArrayLike | None = None,
         ax: matplotlib.axes.Axes | None = None,
         celsius: bool = False,
         **kwargs,

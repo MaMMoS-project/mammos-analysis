@@ -43,9 +43,7 @@ def linear_hysteresis_data(m, b):
     # Expected values for testing
     expected = {
         "Mr": abs(b),  # y-intercept
-        "Hc": abs(
-            np.divide(-b, m, where=m != 0, out=np.zeros_like(m, dtype=np.float64))
-        ),  # x-intercept
+        "Hc": abs(np.divide(-b, m, where=m != 0, out=np.zeros_like(m, dtype=np.float64))),  # x-intercept
     }
 
     return H, M, expected
@@ -192,6 +190,36 @@ def test_check_monotonicity():
     arr = np.array([1, 2, float("nan"), 4])
     with pytest.raises(ValueError):
         _check_monotonicity(arr)
+
+
+def test_extract_coercive_field_zero_magnetization():
+    """Test that the coercive field is nan if the magnetization is flat zero.
+
+    This probably means that we are above Tc and not in magnetic regime.
+    """
+    H = np.linspace(-5, 5, 30)
+    M = np.zeros(30)
+    assert extract_coercive_field(H=H, M=M) == me.Entity("CoercivityHcExternal", np.nan)
+
+
+def test_extract_remanent_magnetization_zero_magnetization():
+    """Test that the remanent magnetization is 0 if the magnetization is flat zero.
+
+    This probably means that we are above Tc and not in magnetic regime.
+    """
+    H = np.linspace(-5, 5, 30)
+    M = np.zeros(30)
+    assert extract_remanent_magnetization(H=H, M=M) == me.Entity("Remanence", 0)
+
+
+def test_extract_BHmax_zero_magnetization():
+    """Test that BHmax is nan if the magnetization is flat zero.
+
+    This probably means that we are above Tc and not in magnetic regime.
+    """
+    H = np.linspace(-5, 5, 30)
+    M = np.zeros(30)
+    assert extract_BHmax(H=H, M=M, demagnetization_coefficient=1 / 3) == me.Entity("MaximumEnergyProduct", np.nan)
 
 
 @pytest.mark.parametrize(
@@ -578,15 +606,9 @@ def test_extrinsic_properties2():
         me.Entity("Magnetization", M),
         demagnetization_coefficient=1 / 3,
     )
-    assert np.isclose(
-        result.Hc.value, expected["Hc"], atol=0.1, rtol=1e-8
-    )  # "Hc": 3049705.665855338,
-    assert np.isclose(
-        result.Mr.value, expected["Mr"], atol=0.1, rtol=1e-8
-    )  # "Mr": 3049705.665855338
-    assert np.isclose(
-        result.BHmax.value, expected["BHmax"], atol=0.1, rtol=1e-8
-    )  # "BHmax": 416124.72892616026
+    assert np.isclose(result.Hc.value, expected["Hc"], atol=0.1, rtol=1e-8)  # "Hc": 3049705.665855338,
+    assert np.isclose(result.Mr.value, expected["Mr"], atol=0.1, rtol=1e-8)  # "Mr": 3049705.665855338
+    assert np.isclose(result.BHmax.value, expected["BHmax"], atol=0.1, rtol=1e-8)  # "BHmax": 416124.72892616026
 
 
 @pytest.mark.parametrize("method", ["maxdev", "rms"])
@@ -596,9 +618,7 @@ def test_find_linear_segment_line(method):
     H = np.linspace(0, 20, 101) * u.kA / u.m
     transition = 10 * u.kA / u.m
     M = np.where(H.value <= transition.value, 2 * H, 20 * u.kA / u.m)
-    results = find_linear_segment(
-        H, M, margin=1 * u.A / u.m, min_points=3, method=method
-    )
+    results = find_linear_segment(H, M, margin=1 * u.A / u.m, min_points=3, method=method)
     assert isinstance(results, LinearSegmentProperties)
     assert isinstance(results.Mr, me.Entity)
     assert isinstance(results.Hmax, me.Entity)
@@ -630,9 +650,7 @@ def test_find_linear_segment_reversed(method):
     M = np.where(H.value <= transition.value, 2 * H, 20 * u.kA / u.m)
     H = H[::-1]  # Reverse the H array
     M = M[::-1]  # Reverse the M array
-    results = find_linear_segment(
-        H, M, margin=1 * u.A / u.m, min_points=3, method=method
-    )
+    results = find_linear_segment(H, M, margin=1 * u.A / u.m, min_points=3, method=method)
     assert isinstance(results, LinearSegmentProperties)
     assert isinstance(results.Mr, me.Entity)
     assert isinstance(results.Hmax, me.Entity)

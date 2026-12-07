@@ -40,10 +40,7 @@ def demag_cuboid(
     # convert all dimensions to same unit and extract as values
     if all([hasattr(i, "unit") for i in [x1, x2, x3]]):
         ref_unit = x1.unit
-        x1, x2, x3 = [
-            i.q.to(ref_unit).value if isinstance(i, Entity) else i.to(ref_unit).value
-            for i in [x1, x2, x3]
-        ]
+        x1, x2, x3 = [i.q.to(ref_unit).value if isinstance(i, Entity) else i.to(ref_unit).value for i in [x1, x2, x3]]
     # don't allow ambiguous situation when only some arguments have unit
     elif any([hasattr(i, "unit") for i in [x1, x2, x3]]):
         hint = {True: "contains a unit", False: "does not contain a unit"}
