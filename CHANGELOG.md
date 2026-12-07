@@ -6,6 +6,23 @@ This project uses [towncrier](https://towncrier.readthedocs.io/) and the changes
 
 <!-- towncrier release notes start -->
 
+## [mammos-analysis 0.7.0](https://github.com/MaMMoS-project/mammos-analysis/tree/0.7.0) – 2026-12-07
+
+### Added
+
+- Refactor BHmax calculation to use B = μ₀(H + M) internally and support 4th-quadrant hysteresis loops. ([#65](https://github.com/MaMMoS-project/mammos-analysis/pull/65))
+
+### Changed
+
+- Changed `kuzmin_formula` to return a `SpontaneousMagnetization` entity and reject non-scalar `Ms_0`, `T_c`, and `s` inputs. ([#105](https://github.com/MaMMoS-project/mammos-analysis/pull/105))
+- Classes `ExtrinsicProperties`, `MaximumEnergyProductProperties` and `LinearSegmentProperties` in the `hysteresis` module are now EntityCollection subclasses, so they can be converted to pandas dataframes and stored in the mammos-entity file formats. ([#121](https://github.com/MaMMoS-project/mammos-analysis/pull/121))
+- Removed dependency of `KuzminResult` object from pydantic. Therefore input validation is manually run at initialization and the `pydantic` dependency of the package is removed. ([#123](https://github.com/MaMMoS-project/mammos-analysis/pull/123))
+
+### Fixed
+
+- Fixed logic of extracting hysteresis extrinsic properties if magnetization is flat zero. ([#145](https://github.com/MaMMoS-project/mammos-analysis/pull/145))
+
+
 ## [mammos-analysis 0.6.0](https://github.com/MaMMoS-project/mammos-analysis/tree/0.6.0) – 2026-04-22
 
 ### Added
