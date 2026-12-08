@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numbers
-import warnings
 from typing import TYPE_CHECKING
 
 import mammos_entity as me
@@ -401,31 +400,77 @@ def extract_BHmax(
     H_internal = H - demagnetization_coefficient * M
     B_internal = (H_internal + M) * u.constants.mu0
 
-    # only consider values in 2nd quadrant
-    mask = (H_internal < 0) & (B_internal > 0)  # 2nd quadrant
+    if not np.any((H_internal < 0) & (B_internal > 0)):
+        if not np.any((H_internal > 0) & (B_internal < 0)):
+            raise ValueError(
+                "Did not find any values in second or fourth quadrant: ",
+                f"{H_internal=}",
+                f"{B_internal=}",
+                f"{H=}",
+                f"{M=}",
+            )
+        else:
+            # flip is from 4th quadrant to 1st quadrant
+            # we consider the symmetric hysteresis
+            H_internal = -H_internal
+            B_internal = -B_internal
 
-    if not np.any(mask):  # If no points in 2nd quadrant check 4th
-        mask = (H_internal > 0) & (B_internal < 0)
-    # how many values in the 2nd or 4th quadrant have we got?
-    n_values = sum(mask)
-    if n_values == 0:
-        raise ValueError(
-            "Did not find any values in second or fourth quadrant: ",
-            f"{H_internal=}",
-            f"{B_internal=}",
-            f"{H=}",
-            f"{M=}",
-        )
-    if n_values <= 3:
-        warnings.warn(
-            f"Only {n_values} (H_internal, B_internal) values to estimate BHmax. It may be inaccurate.",
-            stacklevel=1,
-        )
+    BHmax = _evaluate_interpolated_BHmax(H_internal, B_internal)
+    return me.Entity("MaximumEnergyProduct", BHmax, "J/m3")
 
-    # Compute BHmax
-    p = -B_internal[mask] * H_internal[mask]
-    BHmax = p.max()
-    return me.Entity("MaximumEnergyProduct", BHmax)
+
+def _evaluate_interpolated_BHmax(H_internal: np.ndarray, B_internal: np.ndarray) -> numbers.Real:
+    """Estimate BHmax via linear interpolation.
+
+    This function estimates BHmax in the second quadrant. At least one data point must be present in this quadrant.
+
+    The second quadrant is split into piecewise linear segments and in each segment the point maximizing the area under
+    the plot `H_internal`-`B_internal` is evaluated analytically. Given the slope and the y-intercept of any linear
+    segment, we have a formula defining the point on the x-axis maximizing the area in the second quadrant under the
+    slope (see :py:func:`_get_area_under_line`). If this maximizing x point is outside of the segment considered,
+    we take the maximum possible area inside the segment. Then, the maximum area across all segments is taken.
+
+    This function is not called by the user directly. It is called by :py:func:`hysteresis.extract_BHmax`.
+
+    Args:
+        H_internal: H array of the saturation B-H curve.
+        B_internal: B array of the saturation B-H curve.
+
+    Returns:
+        Estimated Maximum energy product.
+
+    """
+    sorting_idx = np.argsort(H_internal)
+    h_sorted = H_internal[sorting_idx]
+    b_sorted = B_internal[sorting_idx]
+    idx_left = np.argmax(b_sorted > 0) - 1  # index in third quadrant closest to second quadrant
+    idx_right = np.argmax(h_sorted > 0)  # index in first quadrant closest to second quadrant
+    max_list = []
+    for idx in range(idx_left, idx_right):
+        m = (b_sorted[idx + 1] - b_sorted[idx]) / (h_sorted[idx + 1] - h_sorted[idx])
+        q = b_sorted[idx] - m * h_sorted[idx]
+        maximizer = h_sorted[idx] if m == 0 else -0.5 * q / m
+        if maximizer < h_sorted[idx]:
+            max_list.append(_get_area_under_line(h_sorted[idx], m, q))
+        elif maximizer > h_sorted[idx + 1]:
+            max_list.append(_get_area_under_line(h_sorted[idx + 1], m, q))
+        else:
+            max_list.append(_get_area_under_line(maximizer, m, q))
+    return max(max_list)
+
+
+def _get_area_under_line(x: numbers.Real, m: numbers.Real, q: numbers.Real) -> numbers.Real:
+    """Evaluate area under a linear segment cutting the second quadrant.
+
+    Args:
+        x: independent variable.
+        m: line slope.
+        q: line y-intercept.
+
+    Returns:
+        Area in the second quadrant between the linear segment and the x-axis.
+    """
+    return -x * (m * x + q)
 
 
 def extrinsic_properties(
